@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Painel do Jogador</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#0f172a;
+      --card:#0b1a2e;
+      --line:#23324a;
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#38bdf8;
+      --accent2:#a78bfa;
+      --good:#22c55e;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 700px at 20% 10%, rgba(56,189,248,.10), transparent 60%),
+                  radial-gradient(900px 600px at 90% 30%, rgba(167,139,250,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      padding:20px;
+    }
+    .wrap{max-width:1100px;margin:0 auto;}
+    .top{
+      display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      margin-bottom:14px;
+    }
+    .title{
+      display:flex;flex-direction:column;gap:4px;
+    }
+    .title h1{margin:0;font-size:18px;letter-spacing:.3px}
+    .title p{margin:0;color:var(--muted);font-size:12px}
+    .pillrow{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{
+      background:rgba(15,23,42,.85);
+      border:1px solid var(--line);
+      border-radius:999px;
+      padding:8px 10px;
+      font-size:12px;
+      display:flex;gap:8px;align-items:center;
+    }
+    .pill b{font-size:13px}
+    .grid{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap:14px;
+    }
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background: rgba(15,23,42,.75);
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+    }
+    .card h2{
+      margin:0 0 10px 0;
+      font-size:13px;
+      letter-spacing:.4px;
+      color:var(--muted);
+      text-transform:uppercase;
+      display:flex;align-items:center;gap:8px;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 900px){ .stats{grid-template-columns: repeat(2, 1fr);} }
+    .stat{
+      background: rgba(11,26,46,.65);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+    }
+    .stat .k{color:var(--muted);font-size:11px}
+    .stat .v{font-size:18px;font-weight:800;margin-top:2px}
+    .bar{
+      margin-top:10px;
+      background: rgba(11,26,46,.65);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:10px;
+    }
+    .barline{
+      height:10px;border-radius:999px;
+      background: rgba(148,163,184,.18);
+      overflow:hidden;
+      border:1px solid rgba(35,50,74,.8);
+    }
+    .barfill{height:100%;width:0%;background: linear-gradient(90deg, var(--accent), var(--accent2));}
+    .bartext{display:flex;justify-content:space-between;margin-top:8px;color:var(--muted);font-size:11px}
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    @media (max-width: 900px){ .split{grid-template-columns:1fr} }
+    .list{display:flex;flex-direction:column;gap:8px}
+    .row{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      padding:10px;border-radius:14px;
+      background: rgba(11,26,46,.65);
+      border:1px solid var(--line);
+    }
+    .left{
+      display:flex;align-items:center;gap:10px;min-width:0;
+    }
+    .chk{
+      width:20px;height:20px;border-radius:6px;
+      border:1px solid rgba(148,163,184,.45);
+      background: rgba(15,23,42,.9);
+      display:grid;place-items:center;
+      cursor:pointer;user-select:none;
+      flex:0 0 auto;
+    }
+    .chk.on{border-color: rgba(34,197,94,.7); background: rgba(6,78,59,.5);}
+    .name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta{color:var(--muted);font-size:11px}
+    .badge{
+      font-size:11px;
+      padding:5px 8px;border-radius:999px;
+      border:1px solid rgba(148,163,184,.25);
+      color:var(--muted);
+      flex:0 0 auto;
+    }
+    .badge.good{border-color:rgba(34,197,94,.35);color:#d1fae5;background:rgba(6,78,59,.35)}
+    .badge.bad{border-color:rgba(239,68,68,.35);color:#fee2e2;background:rgba(127,29,29,.25)}
+    .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    button{
+      background: rgba(11,26,46,.8);
+      border:1px solid var(--line);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 10px;
+      cursor:pointer;
+      font-weight:700;
+    }
+    button:hover{border-color: rgba(56,189,248,.55)}
+    button.danger{border-color: rgba(239,68,68,.45)}
+    button.danger:hover{border-color: rgba(239,68,68,.8)}
+    .form{
+      display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+    }
+    @media (max-width: 900px){ .form{grid-template-columns:1fr} }
+    input, select{
+      width:100%;
+      background: rgba(11,26,46,.65);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:10px;
+      color:var(--text);
+      outline:none;
+    }
+    .small{font-size:11px;color:var(--muted)}
+    canvas{width:100%;height:160px;background: rgba(11,26,46,.45);border:1px solid var(--line);border-radius:14px}
+    .footer{
+      margin-top:12px;color:var(--muted);font-size:11px;
+      display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    a{color:var(--accent)}
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="title">
+      <h1>🎮 Painel do Jogador</h1>
+      <p>Boss atual: <b>Gasto por Impulso</b>. Marque hábitos, registre gastos, ganhe XP. Impulso tira XP.</p>
+    </div>
+    <div class="pillrow">
+      <div class="pill">📅 <span id="today"></span></div>
+      <div class="pill">🛡️ Dias sem impulso: <b id="cleanStreak">0</b></div>
+      <div class="pill">🐉 Impulsos (7d): <b id="imp7">0</b></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT -->
+    <div class="card">
+      <h2>🧬 Status</h2>
+
+      <div class="stats">
+        <div class="stat"><div class="k">XP Total</div><div class="v" id="xpTotal">0</div></div>
+        <div class="stat"><div class="k">Level</div><div class="v" id="level">1</div></div>
+        <div class="stat"><div class="k">XP no Level</div><div class="v" id="xpIn">0</div></div>
+        <div class="stat"><div class="k">XP Próximo</div><div class="v" id="xpNext">1000</div></div>
+      </div>
+
+      <div class="bar">
+        <div class="barline"><div class="barfill" id="barFill"></div></div>
+        <div class="bartext">
+          <span id="barLabel">0%</span>
+          <span>1000 XP por level</span>
+        </div>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <h2>📈 Evolução (7 dias)</h2>
+      <canvas id="chart" width="900" height="220"></canvas>
+      <div class="small">Dica: mantenha “Impulso” em zero. A barra agradece.</div>
+
+      <div class="btnrow">
+        <button id="resetDay">↻ Reset do dia (só hoje)</button>
+        <button class="danger" id="wipeAll">☠️ Zerar tudo</button>
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card">
+      <h2>✅ Missões de hoje</h2>
+
+      <div class="list" id="habitsList"></div>
+
+      <div style="height:10px"></div>
+
+      <h2>💰 Registrar transação</h2>
+      <div class="form">
+        <select id="type">
+          <option>Receita</option>
+          <option>Despesa</option>
+          <option>Poupança</option>
+          <option>Investimento</option>
+          <option>Dívida</option>
+        </select>
+
+        <select id="tag">
+          <option value="Essencial">Essencial</option>
+          <option value="Impulso">Impulso</option>
+        </select>
+
+        <input id="value" type="number" min="0" step="0.01" placeholder="Valor (R$)" />
+      </div>
+
+      <div class="btnrow">
+        <button id="addTx">Registrar + XP</button>
+        <button id="quickImpulse" class="danger">Impulso rápido (-25)</button>
+      </div>
+
+      <div style="height:10px"></div>
+
+      <h2>📜 Log do dia</h2>
+      <div class="list" id="log"></div>
+      <div class="small">Tudo salva no seu navegador (localStorage). Para usar no Notion, embuta este painel via /embed.</div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Regras: +20 por hábito, bônus +10 se 4+ feitos. Transação +5. Poupança/Invest +1 XP / R$10. Dívida +2 XP / R$10. Impulso -25 -1 XP / R$10.</span>
+    <span>Feito para: <b>ler, academia, estudar, proteína, aprender</b>.</span>
+  </div>
+
+</div>
+
+<script>
+  // ---------- Config ----------
+  const XP_PER_LEVEL = 1000;
+
+  const HABITS = [
+    { id:"read",  name:"📖 Ler todo dia", xp:20 },
+    { id:"gym",   name:"🏋️ Ir para a academia", xp:20 },
+    { id:"study", name:"📚 Estudar", xp:20 },
+    { id:"prot",  name:"🥩 Bater meta de proteína", xp:20 },
+    { id:"new",   name:"🧩 Aprender algo novo", xp:20 },
+  ];
+
+  // ---------- Storage ----------
+  const key = (k)=>`lifeos_${k}`;
+  const todayStr = ()=> new Date().toISOString().slice(0,10);
+
+  function loadState(){
+    const t = todayStr();
+    const base = {
+      day: t,
+      habits: Object.fromEntries(HABITS.map(h=>[h.id,false])),
+      streak: Object.fromEntries(HABITS.map(h=>[h.id,0])),
+      tx: [],
+      xpHistory: [] // {day, xp}
+    };
+    const s = JSON.parse(localStorage.getItem(key("state")) || "null");
+    if(!s) return base;
+
+    // if new day, rollover streaks and reset daily tx/habits
+    if(s.day !== t){
+      const prevDay = s.day;
+      // streak update
+      HABITS.forEach(h=>{
+        const done = !!s.habits?.[h.id];
+        s.streak[h.id] = done ? (s.streak[h.id]||0) + 1 : 0;
+      });
+
+      // store yesterday xp in history (keep last 14)
+      const yXP = calcDayXP(s);
+      s.xpHistory = (s.xpHistory || []).concat([{day: prevDay, xp:yXP}]).slice(-14);
+
+      s.day = t;
+      s.habits = Object.fromEntries(HABITS.map(h=>[h.id,false]));
+      s.tx = [];
+    }
+    return {...base, ...s};
+  }
+
+  function saveState(s){ localStorage.setItem(key("state"), JSON.stringify(s)); }
+
+  // ---------- XP rules ----------
+  function habitsXP(s){
+    let xp = 0, done = 0;
+    HABITS.forEach(h=>{
+      if(s.habits[h.id]){ xp += h.xp; done += 1; }
+    });
+    const bonus = done >= 4 ? 10 : 0;
+    return {xp, bonus, done};
+  }
+
+  function txXP(tx){
+    // base +5 for any transaction
+    let xp = 5;
+
+    const val = Number(tx.value || 0);
+    if(tx.type === "Poupança" || tx.type === "Investimento"){
+      xp += Math.floor(val / 10) * 1;
+    }
+    if(tx.type === "Dívida"){
+      xp += Math.floor(val / 10) * 2;
+    }
+    if(tx.type === "Despesa" && tx.tag === "Impulso"){
+      xp += (-25 - Math.floor(val / 10));
+    }
+    return xp;
+  }
+
+  function calcDayXP(s){
+    const h = habitsXP(s);
+    const tx = (s.tx || []).reduce((sum, t)=> sum + txXP(t), 0);
+    return h.xp + h.bonus + tx;
+  }
+
+  function calcTotalXP(s){
+    const hist = (s.xpHistory || []).reduce((sum, d)=> sum + (d.xp||0), 0);
+    return hist + calcDayXP(s);
+  }
+
+  // ---------- UI ----------
+  const $ = (id)=>document.getElementById(id);
+
+  function render(){
+    $("today").textContent = new Date().toLocaleDateString("pt-BR", {weekday:"short", day:"2-digit", month:"short", year:"numeric"});
+    // habits list
+    const list = $("habitsList");
+    list.innerHTML = "";
+    const h = habitsXP(state);
+
+    HABITS.forEach(hb=>{
+      const on = !!state.habits[hb.id];
+      const st = state.streak[hb.id] || 0;
+
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const left = document.createElement("div");
+      left.className = "left";
+
+      const chk = document.createElement("div");
+      chk.className = "chk" + (on ? " on" : "");
+      chk.innerHTML = on ? "✓" : "";
+      chk.onclick = ()=>{
+        state.habits[hb.id] = !state.habits[hb.id];
+        saveState(state);
+        render();
+      };
+
+      const txt = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = hb.name;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `+${hb.xp} XP • Streak atual: ${st} dia(s)`;
+      txt.appendChild(name);
+      txt.appendChild(meta);
+
+      left.appendChild(chk);
+      left.appendChild(txt);
+
+      const badge = document.createElement("div");
+      badge.className = "badge " + (on ? "good" : "");
+      badge.textContent = on ? "Completo 🏆" : "Pendente ⏳";
+
+      row.appendChild(left);
+      row.appendChild(badge);
+      list.appendChild(row);
+    });
+
+    // log
+    const log = $("log");
+    log.innerHTML = "";
+    (state.tx || []).slice().reverse().forEach(tx=>{
+      const xp = txXP(tx);
+      const row = document.createElement("div");
+      row.className = "row";
+      const left = document.createElement("div");
+      left.className = "left";
+      const t = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = `${tx.type} • ${tx.tag}`;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `R$ ${Number(tx.value||0).toFixed(2)} • XP ${xp >= 0 ? "+"+xp : xp}`;
+      t.appendChild(name); t.appendChild(meta);
+      left.appendChild(t);
+
+      const badge = document.createElement("div");
+      badge.className = "badge " + (xp < 0 ? "bad" : "good");
+      badge.textContent = xp < 0 ? "Dano 💥" : "Progresso ✨";
+
+      row.appendChild(left);
+      row.appendChild(badge);
+      log.appendChild(row);
+    });
+
+    // stats
+    const totalXP = calcTotalXP(state);
+    const lvl = Math.floor(totalXP / XP_PER_LEVEL) + 1;
+    const xpIn = totalXP % XP_PER_LEVEL;
+    const xpNext = XP_PER_LEVEL - xpIn;
+
+    $("xpTotal").textContent = totalXP;
+    $("level").textContent = lvl;
+    $("xpIn").textContent = xpIn;
+    $("xpNext").textContent = xpNext;
+
+    const pct = Math.round((xpIn / XP_PER_LEVEL) * 100);
+    $("barFill").style.width = pct + "%";
+    $("barLabel").textContent = pct + "%";
+
+    // boss stats
+    const {cleanStreak, imp7} = bossStats(state);
+    $("cleanStreak").textContent = cleanStreak;
+    $("imp7").textContent = imp7;
+
+    drawChart();
+  }
+
+  function bossStats(s){
+    // clean day = no impulse expense today
+    const isImpulse = (t)=> t.type === "Despesa" && t.tag === "Impulso";
+    const todayImpulse = (s.tx || []).some(isImpulse);
+
+    // compute clean streak looking back in history + today
+    // we store last 14 days XP only, but for impulse count we store tx only for today.
+    // We'll approximate streak using a separate log:
+    const cleanLog = JSON.parse(localStorage.getItem(key("cleanLog")) || "[]"); // [{day, clean:true/false, impCount}]
+    const t = todayStr();
+
+    // update today's entry
+    const impCountToday = (s.tx || []).filter(isImpulse).length;
+    const cleanToday = impCountToday === 0;
+
+    const idx = cleanLog.findIndex(x=>x.day===t);
+    if(idx >= 0) cleanLog[idx] = {day:t, clean:cleanToday, impCount:impCountToday};
+    else cleanLog.push({day:t, clean:cleanToday, impCount:impCountToday});
+    const slim = cleanLog.slice(-60);
+    localStorage.setItem(key("cleanLog"), JSON.stringify(slim));
+
+    // streak calc
+    let streak = 0;
+    for(let i=slim.length-1;i>=0;i--){
+      if(slim[i].clean) streak++;
+      else break;
+    }
+
+    // impulses last 7 days
+    const last7 = slim.slice(-7);
+    const imp7 = last7.reduce((sum,x)=> sum + (x.impCount||0), 0);
+
+    return {cleanStreak: streak, imp7};
+  }
+
+  function drawChart(){
+    const canvas = $("chart");
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width, h = canvas.height;
+
+    // background
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "rgba(11,26,46,.25)";
+    ctx.fillRect(0,0,w,h);
+
+    // gather last 7 days XP (history + today)
+    const t = todayStr();
+    const hist = (state.xpHistory || []).slice(-6); // last 6 previous
+    const todayXP = calcDayXP(state);
+    const points = hist.concat([{day:t, xp:todayXP}]).slice(-7);
+
+    const max = Math.max(50, ...points.map(p=>p.xp));
+    const pad = 26;
+
+    // grid lines
+    ctx.strokeStyle = "rgba(148,163,184,.18)";
+    ctx.lineWidth = 1;
+    for(let i=0;i<5;i++){
+      const y = pad + i * ((h-2*pad)/4);
+      ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(w-pad,y); ctx.stroke();
+    }
+
+    // axes labels
+    ctx.fillStyle = "rgba(148,163,184,.75)";
+    ctx.font = "12px system-ui";
+    ctx.fillText("XP/dia (últimos 7)", pad, 18);
+
+    // line
+    const dx = (w-2*pad) / (points.length-1);
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    points.forEach((p,i)=>{
+      const x = pad + i*dx;
+      const y = h-pad - (p.xp / max) * (h-2*pad);
+      if(i===0) ctx.moveTo(x,y);
+      else ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+
+    // dots
+    points.forEach((p,i)=>{
+      const x = pad + i*dx;
+      const y = h-pad - (p.xp / max) * (h-2*pad);
+      ctx.fillStyle = "#a78bfa";
+      ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "rgba(229,231,235,.9)";
+      ctx.font = "11px system-ui";
+      ctx.fillText(String(p.xp), x-10, y-10);
+
+      // day label
+      const d = new Date(p.day + "T00:00:00");
+      const lab = d.toLocaleDateString("pt-BR",{day:"2-digit", month:"2-digit"});
+      ctx.fillStyle = "rgba(148,163,184,.8)";
+      ctx.fillText(lab, x-16, h-8);
+    });
+  }
+
+  // ---------- Actions ----------
+  let state = loadState();
+  saveState(state);
+
+  $("addTx").onclick = ()=>{
+    const type = $("type").value;
+    const tag = $("tag").value;
+    const value = Number($("value").value || 0);
+    if(!value || value < 0) return;
+
+    state.tx.push({type, tag, value, ts: Date.now()});
+    $("value").value = "";
+    saveState(state);
+    render();
+  };
+
+  $("quickImpulse").onclick = ()=>{
+    // small punch, no value needed
+    state.tx.push({type:"Despesa", tag:"Impulso", value:0, ts: Date.now()});
+    saveState(state);
+    render();
+  };
+
+  $("resetDay").onclick = ()=>{
+    // reset only today's habits and tx (keeps history)
+    state.habits = Object.fromEntries(HABITS.map(h=>[h.id,false]));
+    state.tx = [];
+    saveState(state);
+    render();
+  };
+
+  $("wipeAll").onclick = ()=>{
+    if(!confirm("Isso vai apagar TUDO (XP, histórico, hábitos). Tem certeza?")) return;
+    localStorage.removeItem(key("state"));
+    localStorage.removeItem(key("cleanLog"));
+    state = loadState();
+    saveState(state);
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
